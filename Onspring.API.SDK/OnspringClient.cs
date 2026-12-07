@@ -3,6 +3,7 @@ using Onspring.API.SDK.Extensions;
 using Onspring.API.SDK.Helpers;
 using Onspring.API.SDK.Http;
 using Onspring.API.SDK.Interfaces.Fluent;
+using Onspring.API.SDK.Json;
 using Onspring.API.SDK.Models;
 using Onspring.API.SDK.Models.Fluent;
 using Onspring.API.SDK.Validation;
@@ -10,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
 
 namespace Onspring.API.SDK
@@ -120,7 +122,7 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<GetPagedAppsResponse>> GetAppsAsync(PagingRequest pagingRequest = null)
         {
             var path = UrlHelper.GetAppsPath(pagingRequest);
-            var getAppsResponse = await GetAsync<GetPagedAppsResponse>(path);
+            var getAppsResponse = await GetAsync(path, OnspringJsonSerializerContext.Default.GetPagedAppsResponse);
             return getAppsResponse;
         }
 
@@ -132,7 +134,7 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<App>> GetAppAsync(int appId)
         {
             var path = UrlHelper.GetAppByIdPath(appId);
-            var app = await GetAsync<App>(path);
+            var app = await GetAsync(path, OnspringJsonSerializerContext.Default.App);
             return app;
         }
 
@@ -144,7 +146,11 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<GetAppsResponse>> GetAppsAsync(IEnumerable<int> appIds)
         {
             var path = UrlHelper.GetAppsBatchPath();
-            var getAppsResponse = await PostAsync<GetAppsResponse>(path, appIds.Distinct().ToArray());
+            var getAppsResponse = await PostAsync(
+                path,
+                appIds.Distinct().ToArray(),
+                OnspringJsonSerializerContext.Default.Int32Array,
+                OnspringJsonSerializerContext.Default.GetAppsResponse);
             return getAppsResponse;
         }
 
@@ -171,7 +177,7 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<Field>> GetFieldAsync(int fieldId)
         {
             var path = UrlHelper.GetFieldByIdPath(fieldId);
-            var field = await GetAsync<Field>(path);
+            var field = await GetAsync(path, OnspringJsonSerializerContext.Default.Field);
             return field;
         }
 
@@ -183,7 +189,11 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<GetFieldsResponse>> GetFieldsAsync(IEnumerable<int> fieldIds)
         {
             var path = UrlHelper.GetFieldsBatchPath();
-            var response = await PostAsync<GetFieldsResponse>(path, fieldIds);
+            var response = await PostAsync(
+                path,
+                fieldIds,
+                OnspringJsonSerializerContext.Default.IEnumerableInt32,
+                OnspringJsonSerializerContext.Default.GetFieldsResponse);
             return response;
         }
 
@@ -196,7 +206,7 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<GetPagedFieldsResponse>> GetFieldsForAppAsync(int appId, PagingRequest pagingRequest = null)
         {
             var path = UrlHelper.GetFieldsByAppIdPath(appId, pagingRequest);
-            var response = await GetAsync<GetPagedFieldsResponse>(path);
+            var response = await GetAsync(path, OnspringJsonSerializerContext.Default.GetPagedFieldsResponse);
             return response;
         }
 
@@ -216,7 +226,7 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<GetFileInfoResponse>> GetFileInfoAsync(int recordId, int fieldId, int fileId)
         {
             var path = UrlHelper.GetFileInfoPath(recordId, fieldId, fileId);
-            var apiResponse = await GetAsync<GetFileInfoResponse>(path);
+            var apiResponse = await GetAsync(path, OnspringJsonSerializerContext.Default.GetFileInfoResponse);
             return apiResponse;
         }
 
@@ -232,7 +242,7 @@ namespace Onspring.API.SDK
             var path = UrlHelper.GetFilePath(recordId, fieldId, fileId);
             var response = await HttpClient.GetAsync(path, ClientConfig.ApiKey);
 
-            var message = await ApiResponseFactory.TryGetMessageAsync(response, ClientConfig.JsonSerializer);
+            var message = await ApiResponseFactory.TryGetMessageAsync(response, ClientConfig.JsonSerializerOptions);
             var apiResponse = new ApiResponse<GetFileResponse>
             {
                 Message = message,
@@ -290,7 +300,10 @@ namespace Onspring.API.SDK
 
             var httpResponse = await HttpClient.SendAsync(httpRequest);
 
-            var apiResponse = await ApiResponseFactory.GetApiResponseAsync<CreatedWithIdResponse<int>>(httpResponse, ClientConfig.JsonSerializer);
+            var apiResponse = await ApiResponseFactory.GetApiResponseAsync(
+                httpResponse,
+                OnspringJsonSerializerContext.Default.CreatedWithIdResponseInt32,
+                ClientConfig.JsonSerializerOptions);
             return apiResponse;
         }
 
@@ -337,7 +350,11 @@ namespace Onspring.API.SDK
             Arg.IsNotNull(saveListItemRequest, nameof(saveListItemRequest));
 
             var path = UrlHelper.GetSaveListItemPath(saveListItemRequest.ListId);
-            var response = await PutAsync<SaveListItemResponse>(path, saveListItemRequest);
+            var response = await PutAsync(
+                path,
+                saveListItemRequest,
+                OnspringJsonSerializerContext.Default.SaveListItemRequest,
+                OnspringJsonSerializerContext.Default.SaveListItemResponse);
             return response;
         }
 
@@ -357,7 +374,7 @@ namespace Onspring.API.SDK
             Arg.IsNotNull(request, nameof(request));
 
             var path = UrlHelper.GetRecordsByAppIdPath(request.AppId, request.FieldIds, request.DataFormat, request.PagingRequest);
-            var apiResponse = await GetAsync<GetPagedRecordsResponse>(path);
+            var apiResponse = await GetAsync(path, OnspringJsonSerializerContext.Default.GetPagedRecordsResponse);
             return apiResponse;
         }
 
@@ -395,7 +412,7 @@ namespace Onspring.API.SDK
             Arg.IsNotNull(request, nameof(request));
 
             var path = UrlHelper.GetRecordByIdPath(request.AppId, request.RecordId, request.FieldIds, request.DataFormat);
-            var apiResponse = await GetAsync<ResultRecord>(path);
+            var apiResponse = await GetAsync(path, OnspringJsonSerializerContext.Default.ResultRecord);
             return apiResponse;
         }
 
@@ -409,7 +426,11 @@ namespace Onspring.API.SDK
             Arg.IsNotNull(request, nameof(request));
 
             var path = UrlHelper.GetRecordsBatchPath();
-            var apiResponse = await PostAsync<GetRecordsResponse>(path, request);
+            var apiResponse = await PostAsync(
+                path,
+                request,
+                OnspringJsonSerializerContext.Default.GetRecordsRequest,
+                OnspringJsonSerializerContext.Default.GetRecordsResponse);
             return apiResponse;
         }
 
@@ -424,7 +445,11 @@ namespace Onspring.API.SDK
             Arg.IsNotNull(request, nameof(request));
 
             var path = UrlHelper.GetQueryRecordsPath(pagingRequest);
-            var apiResponse = await PostAsync<GetPagedRecordsResponse>(path, request);
+            var apiResponse = await PostAsync(
+                path,
+                request,
+                OnspringJsonSerializerContext.Default.QueryRecordsRequest,
+                OnspringJsonSerializerContext.Default.GetPagedRecordsResponse);
             return apiResponse;
         }
 
@@ -439,7 +464,11 @@ namespace Onspring.API.SDK
 
             var path = UrlHelper.GetSaveRecordPath();
             var saveRequest = request.ToSaveRequest();
-            var apiResponse = await PutAsync<SaveRecordResponse>(path, saveRequest);
+            var apiResponse = await PutAsync(
+                path,
+                saveRequest,
+                OnspringJsonSerializerContext.Default.SaveRecordRequest,
+                OnspringJsonSerializerContext.Default.SaveRecordResponse);
             return apiResponse;
         }
 
@@ -466,7 +495,7 @@ namespace Onspring.API.SDK
             Arg.IsNotNull(request, nameof(request));
 
             var path = UrlHelper.GetBatchDeleteRecordsPath();
-            var apiResponse = await PostAsync(path, request);
+            var apiResponse = await PostAsync(path, request, OnspringJsonSerializerContext.Default.DeleteRecordsRequest);
             return apiResponse;
         }
 
@@ -486,7 +515,7 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<ReportData>> GetReportAsync(int reportId, ReportDataType dataType = ReportDataType.ReportData, DataFormat dataFormat = DataFormat.Raw)
         {
             var path = UrlHelper.GetReportByIdPath(reportId, dataType, dataFormat);
-            var report = await GetAsync<ReportData>(path);
+            var report = await GetAsync(path, OnspringJsonSerializerContext.Default.ReportData);
             return report;
         }
 
@@ -499,7 +528,7 @@ namespace Onspring.API.SDK
         public async Task<ApiResponse<GetReportsForAppResponse>> GetReportsForAppAsync(int appId, PagingRequest pagingRequest = null)
         {
             var path = UrlHelper.GetReportByAppIdPath(appId, pagingRequest);
-            var getReportsResponse = await GetAsync<GetReportsForAppResponse>(path);
+            var getReportsResponse = await GetAsync(path, OnspringJsonSerializerContext.Default.GetReportsForAppResponse);
             return getReportsResponse;
         }
 
@@ -549,68 +578,88 @@ namespace Onspring.API.SDK
         {
             var httpResponse = await HttpClient.DeleteAsync(path, ClientConfig.ApiKey);
 
-            var apiResponse = await ApiResponseFactory.GetApiResponseAsync(httpResponse, ClientConfig.JsonSerializer);
+            var apiResponse = await ApiResponseFactory.GetApiResponseAsync(httpResponse, ClientConfig.JsonSerializerOptions);
             return apiResponse;
         }
 
         /// <summary>
         /// Performs an HTTP GET request to the <paramref name="path"/> and adds an API Key header.
         /// </summary>
-        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="TOutput"></typeparam>
         /// <param name="path"></param>
+        /// <param name="outputTypeInfo"></param>
         /// <returns></returns>
-        private async Task<ApiResponse<T>> GetAsync<T>(string path)
-            where T : class
+        private async Task<ApiResponse<TOutput>> GetAsync<TOutput>(string path, JsonTypeInfo<TOutput> outputTypeInfo)
+            where TOutput : class
         {
             var httpResponse = await HttpClient.GetAsync(path, ClientConfig.ApiKey);
 
-            var apiResponse = await ApiResponseFactory.GetApiResponseAsync<T>(httpResponse, ClientConfig.JsonSerializer);
+            var apiResponse = await ApiResponseFactory.GetApiResponseAsync(httpResponse, outputTypeInfo, ClientConfig.JsonSerializerOptions);
             return apiResponse;
         }
 
         /// <summary>
         /// Performs an HTTP POST request to the <paramref name="path"/> and adds an API Key header.
         /// </summary>
+        /// <typeparam name="TInput"></typeparam>
         /// <param name="path"></param>
         /// <param name="content"></param>
+        /// <param name="inputTypeInfo"></param>
         /// <returns></returns>
-        private async Task<ApiResponse> PostAsync(string path, object content)
+        private async Task<ApiResponse> PostAsync<TInput>(string path, TInput content, JsonTypeInfo<TInput> inputTypeInfo)
         {
-            var httpResponse = await HttpClient.PostAsync(path, ClientConfig.ApiKey, content);
+            var resolvedInputTypeInfo = JsonSerializerHelper.GetTypeInfo(ClientConfig.JsonSerializerOptions, inputTypeInfo);
+            var httpResponse = await HttpClient.PostAsync(path, ClientConfig.ApiKey, content, resolvedInputTypeInfo);
 
-            var apiResponse = await ApiResponseFactory.GetApiResponseAsync(httpResponse, ClientConfig.JsonSerializer);
+            var apiResponse = await ApiResponseFactory.GetApiResponseAsync(httpResponse, ClientConfig.JsonSerializerOptions);
             return apiResponse;
         }
 
         /// <summary>
         /// Performs an HTTP POST request to the <paramref name="path"/> and adds an API Key header.
         /// </summary>
+        /// <typeparam name="TInput"></typeparam>
         /// <typeparam name="TOutput"></typeparam>
         /// <param name="path"></param>
         /// <param name="content"></param>
+        /// <param name="inputTypeInfo"></param>
+        /// <param name="outputTypeInfo"></param>
         /// <returns></returns>
-        private async Task<ApiResponse<TOutput>> PostAsync<TOutput>(string path, object content)
+        private async Task<ApiResponse<TOutput>> PostAsync<TInput, TOutput>(
+            string path,
+            TInput content,
+            JsonTypeInfo<TInput> inputTypeInfo,
+            JsonTypeInfo<TOutput> outputTypeInfo)
             where TOutput : class
         {
-            var httpResponse = await HttpClient.PostAsync(path, ClientConfig.ApiKey, content);
+            var resolvedInputTypeInfo = JsonSerializerHelper.GetTypeInfo(ClientConfig.JsonSerializerOptions, inputTypeInfo);
+            var httpResponse = await HttpClient.PostAsync(path, ClientConfig.ApiKey, content, resolvedInputTypeInfo);
 
-            var apiResponse = await ApiResponseFactory.GetApiResponseAsync<TOutput>(httpResponse, ClientConfig.JsonSerializer);
+            var apiResponse = await ApiResponseFactory.GetApiResponseAsync(httpResponse, outputTypeInfo, ClientConfig.JsonSerializerOptions);
             return apiResponse;
         }
 
         /// <summary>
         /// Performs an HTTP PUT request to the <paramref name="path"/> and adds an API Key header.
         /// </summary>
+        /// <typeparam name="TInput"></typeparam>
         /// <typeparam name="TOutput"></typeparam>
         /// <param name="path"></param>
         /// <param name="content"></param>
+        /// <param name="inputTypeInfo"></param>
+        /// <param name="outputTypeInfo"></param>
         /// <returns></returns>
-        private async Task<ApiResponse<TOutput>> PutAsync<TOutput>(string path, object content)
+        private async Task<ApiResponse<TOutput>> PutAsync<TInput, TOutput>(
+            string path,
+            TInput content,
+            JsonTypeInfo<TInput> inputTypeInfo,
+            JsonTypeInfo<TOutput> outputTypeInfo)
             where TOutput : class
         {
-            var httpResponse = await HttpClient.PutAsync(path, ClientConfig.ApiKey, content);
+            var resolvedInputTypeInfo = JsonSerializerHelper.GetTypeInfo(ClientConfig.JsonSerializerOptions, inputTypeInfo);
+            var httpResponse = await HttpClient.PutAsync(path, ClientConfig.ApiKey, content, resolvedInputTypeInfo);
 
-            var apiResponse = await ApiResponseFactory.GetApiResponseAsync<TOutput>(httpResponse, ClientConfig.JsonSerializer);
+            var apiResponse = await ApiResponseFactory.GetApiResponseAsync(httpResponse, outputTypeInfo, ClientConfig.JsonSerializerOptions);
             return apiResponse;
         }
     }

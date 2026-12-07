@@ -1,29 +1,44 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFrameworks>netstandard2.0;netstandard2.1</TargetFrameworks>
-		<LangVersion>8.0</LangVersion>
+		<TargetFrameworks>netstandard2.0;netstandard2.1;net8.0</TargetFrameworks>
+		<LangVersion>latest</LangVersion>
 		<AssemblyTitle>Onspring.API.SDK</AssemblyTitle>
 		<Company>Onspring Technologies</Company>
 		<Product>Onspring.API.SDK</Product>
 		<Description>.NET SDK for interacting with the Onspring API</Description>
-		<Copyright>Copyright 2022 Onspring Technologies, LLC</Copyright>
-		<Version>4.0.4</Version>
-		<AssemblyVersion>4.0.4.0</AssemblyVersion>
-		<FileVersion>4.0.4.0</FileVersion>
+		<Copyright>Copyright 2026 Onspring Technologies, LLC</Copyright>
+		<Version>5.0.0</Version>
+		<AssemblyVersion>5.0.0.0</AssemblyVersion>
+		<FileVersion>5.0.0.0</FileVersion>
 		<OutputPath>bin\$(Configuration)\</OutputPath>
 		<Authors>Onspring Technologies</Authors>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-		<PackageTags>Onspring; Onspring Technologies; Onspring SDK; Onspring API</PackageTags>
+		<PackageTags>Onspring; Onspring Technologies; Onspring SDK; Onspring API; NativeAOT; AOT</PackageTags>
+		<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageProjectUrl>https://github.com/onspring-technologies/onspring-api-sdk</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/onspring-technologies/onspring-api-sdk</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
 	</PropertyGroup>
+
+	<PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+		<IsAotCompatible>true</IsAotCompatible>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="$(AssemblyName).Tests" />
 	</ItemGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="9.0.0" />
-		<PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.0" />
+	</ItemGroup>
+
+	<ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+		<PackageReference Include="System.Text.Json" Version="11.0.0" />
 	</ItemGroup>
 
 	<PropertyGroup>

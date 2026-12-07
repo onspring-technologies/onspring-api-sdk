@@ -1,8 +1,10 @@
 ﻿using System.Net;
 using System.Net.Http;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
 using Onspring.API.SDK.Extensions;
+using Onspring.API.SDK.Json;
 using Onspring.API.SDK.Models;
 
 namespace Onspring.API.SDK.Http
@@ -16,11 +18,11 @@ namespace Onspring.API.SDK.Http
         /// Generates an <see cref="ApiResponse"/> based on the <paramref name="httpResponse"/>.
         /// </summary>
         /// <param name="httpResponse"></param>
-        /// <param name="jsonSerializer"></param>
+        /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
-        public static async Task<ApiResponse> GetApiResponseAsync(HttpResponseMessage httpResponse, JsonSerializer jsonSerializer)
+        public static async Task<ApiResponse> GetApiResponseAsync(HttpResponseMessage httpResponse, JsonSerializerOptions jsonSerializerOptions = null)
         {
-            var message = await TryGetMessageAsync(httpResponse, jsonSerializer);
+            var message = await TryGetMessageAsync(httpResponse, jsonSerializerOptions);
 
             var apiResponse = new ApiResponse
             {
@@ -36,11 +38,15 @@ namespace Onspring.API.SDK.Http
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="httpResponse"></param>
-        /// <param name="jsonSerializer"></param>
+        /// <param name="jsonTypeInfo"></param>
+        /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
-        public static async Task<ApiResponse<T>> GetApiResponseAsync<T>(HttpResponseMessage httpResponse, JsonSerializer jsonSerializer)
+        public static async Task<ApiResponse<T>> GetApiResponseAsync<T>(
+            HttpResponseMessage httpResponse,
+            JsonTypeInfo<T> jsonTypeInfo,
+            JsonSerializerOptions jsonSerializerOptions = null)
         {
-            var message = await TryGetMessageAsync(httpResponse, jsonSerializer);
+            var message = await TryGetMessageAsync(httpResponse, jsonSerializerOptions);
 
             var apiResponse = new ApiResponse<T>
             {
@@ -50,7 +56,8 @@ namespace Onspring.API.SDK.Http
 
             if (httpResponse.IsSuccessStatusCode)
             {
-                apiResponse.Value = await httpResponse.Content.ReadAsJsonAsync<T>(jsonSerializer);
+                var resolvedTypeInfo = JsonSerializerHelper.GetTypeInfo(jsonSerializerOptions, jsonTypeInfo);
+                apiResponse.Value = await httpResponse.Content.ReadAsJsonAsync(resolvedTypeInfo);
             }
 
             return apiResponse;
@@ -60,7 +67,7 @@ namespace Onspring.API.SDK.Http
         /// Attempts to extract a message from the <paramref name="httpResponse"/>.
         /// </summary>
         /// <returns></returns>
-        internal static async Task<string> TryGetMessageAsync(HttpResponseMessage httpResponse, JsonSerializer jsonSerializer)
+        internal static async Task<string> TryGetMessageAsync(HttpResponseMessage httpResponse, JsonSerializerOptions jsonSerializerOptions = null)
         {
             var message = string.Empty;
 
@@ -69,7 +76,8 @@ namespace Onspring.API.SDK.Http
                 IsJsonContentType(httpResponse.Content.Headers.ContentType?.MediaType)
             )
             {
-                var messageResponse = await httpResponse.Content.ReadAsJsonAsync<MessageResponse>(jsonSerializer);
+                var messageTypeInfo = JsonSerializerHelper.GetTypeInfo(jsonSerializerOptions, OnspringJsonSerializerContext.Default.MessageResponse);
+                var messageResponse = await httpResponse.Content.ReadAsJsonAsync(messageTypeInfo);
                 message = messageResponse?.Message;
             }
             else if (httpResponse.IsSuccessStatusCode == false)

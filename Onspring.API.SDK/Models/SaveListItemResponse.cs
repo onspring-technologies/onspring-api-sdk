@@ -10,6 +10,13 @@ namespace Onspring.API.SDK.Models
         /// <summary>
         /// Initializes a new instance of <see cref="SaveListItemResponse"/>.
         /// </summary>
+        public SaveListItemResponse()
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of <see cref="SaveListItemResponse"/>.
+        /// </summary>
         public SaveListItemResponse(Guid id)
             : base(id)
         {

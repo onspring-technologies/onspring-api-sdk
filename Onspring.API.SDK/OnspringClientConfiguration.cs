@@ -1,6 +1,6 @@
-﻿using Newtonsoft.Json;
-using Onspring.API.SDK.Validation;
+﻿using Onspring.API.SDK.Validation;
 using System;
+using System.Text.Json;
 
 namespace Onspring.API.SDK
 {
@@ -20,9 +20,9 @@ namespace Onspring.API.SDK
         public string ApiKey { get; set; }
 
         /// <summary>
-        /// Gets or sets the JSON Serializer. Optional to set, but included to allow for extension/modification of the serializer logic.
+        /// Gets or sets the JSON serializer options. Optional to set, but included to allow for extension/modification of the serializer logic.
         /// </summary>
-        public JsonSerializer JsonSerializer { get; set; } = null;
+        public JsonSerializerOptions JsonSerializerOptions { get; set; } = null;
 
         /// <summary>
         /// Initializes a new instance of <see cref="OnspringClientConfiguration"/>.
