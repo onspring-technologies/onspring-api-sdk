@@ -30,7 +30,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
             var builder = new GetFieldsByIdsRequestBuilder(_client, _fieldIds);
 
             Assert.IsInstanceOfType<IGetFieldsByIdsRequestBuilder>(builder);
-            Assert.AreEqual(_fieldIds, builder.FieldIds);
+            Assert.AreSequenceEqual(_fieldIds, builder.FieldIds);
         }
 
         [TestMethod]

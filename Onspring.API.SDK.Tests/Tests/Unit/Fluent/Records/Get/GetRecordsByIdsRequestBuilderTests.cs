@@ -33,8 +33,8 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
 
             Assert.IsInstanceOfType<IGetRecordsByIdsRequestBuilder>(builder);
             Assert.AreEqual(appId, builder.AppId);
-            Assert.AreEqual(recordIds, builder.RecordIds);
-            Assert.AreEqual(Enumerable.Empty<int>(), builder.FieldIds);
+            Assert.AreSequenceEqual(recordIds, builder.RecordIds);
+            Assert.AreSequenceEqual(Enumerable.Empty<int>(), builder.FieldIds);
             Assert.AreEqual(DataFormat.Raw, builder.Format);
         }
 
@@ -45,7 +45,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
 
             _builder.WithFieldIds(fieldIds);
 
-            Assert.AreEqual(fieldIds, _builder.FieldIds);
+            Assert.AreSequenceEqual(fieldIds, _builder.FieldIds);
         }
 
         [TestMethod]

@@ -34,7 +34,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
             Assert.IsInstanceOfType<IGetRecordsByAppPagedRequestBuilder>(builder);
             Assert.AreEqual(appId, builder.AppId);
             Assert.AreEqual(pageNumber, builder.PageNumber);
-            Assert.AreEqual(Enumerable.Empty<int>(), builder.FieldIds);
+            Assert.AreSequenceEqual(Enumerable.Empty<int>(), builder.FieldIds);
             Assert.AreEqual(DataFormat.Raw, builder.Format);
             Assert.AreEqual(50, builder.PageSize);
         }
@@ -57,7 +57,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
 
             _builder.WithFieldIds(fieldIds);
 
-            Assert.AreEqual(fieldIds, _builder.FieldIds);
+            Assert.AreSequenceEqual(fieldIds, _builder.FieldIds);
         }
 
         [TestMethod]
