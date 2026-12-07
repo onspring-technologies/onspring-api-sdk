@@ -87,7 +87,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
 
             Assert.IsNotNull(builder);
             Assert.IsInstanceOfType<GetAllRecordsPagesByQueryRequestBuilder>(builder);
-            Assert.AreEqual(fieldIds, builder.FieldIds);
+            Assert.AreSequenceEqual(fieldIds, builder.FieldIds);
         }
 
         [TestMethod]

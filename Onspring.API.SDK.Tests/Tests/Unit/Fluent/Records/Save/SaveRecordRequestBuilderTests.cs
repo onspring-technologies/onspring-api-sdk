@@ -58,7 +58,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
 
             _builder.WithValues(values);
 
-            Assert.AreEqual(values, _builder.Values);
+            Assert.AreSequenceEqual(values, _builder.Values);
         }
 
         [TestMethod]

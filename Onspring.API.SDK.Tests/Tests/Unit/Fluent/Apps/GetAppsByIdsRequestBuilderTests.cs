@@ -30,7 +30,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
             var builder = new GetAppsByIdsRequestBuilder(_client, _appIds);
 
             Assert.IsInstanceOfType<IGetAppsByIdsRequestBuilder>(builder);
-            Assert.AreEqual(_appIds, builder.AppIds);
+            Assert.AreSequenceEqual(_appIds, builder.AppIds);
         }
 
         [TestMethod]

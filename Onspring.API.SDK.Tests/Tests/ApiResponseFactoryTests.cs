@@ -1,6 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Onspring.API.SDK.Http;
-using Onspring.API.SDK.Json;
 using Onspring.API.SDK.Tests.Infrastructure;
 using System;
 using System.Diagnostics.CodeAnalysis;
@@ -32,9 +31,7 @@ namespace Onspring.API.SDK.Tests.Tests
 
             var httpResponse = await _httpClient.SendAsync(request);
 
-            var jsonSerializer = JsonSerializerFactory.GetDefaultSerializer();
-
-            await ApiResponseFactory.GetApiResponseAsync(httpResponse, jsonSerializer);
+            await ApiResponseFactory.GetApiResponseAsync(httpResponse);
         }
 
         [TestMethod]
@@ -45,9 +42,7 @@ namespace Onspring.API.SDK.Tests.Tests
 
             var httpResponse = await _httpClient.SendAsync(request);
 
-            var jsonSerializer = JsonSerializerFactory.GetDefaultSerializer();
-
-            await ApiResponseFactory.GetApiResponseAsync(httpResponse, jsonSerializer);
+            await ApiResponseFactory.GetApiResponseAsync(httpResponse);
         }
 
         [TestMethod]
@@ -57,9 +52,8 @@ namespace Onspring.API.SDK.Tests.Tests
             var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
             var httpResponse = await _httpClient.SendAsync(request);
-            var jsonSerializer = JsonSerializerFactory.GetDefaultSerializer();
 
-            await ApiResponseFactory.GetApiResponseAsync(httpResponse, jsonSerializer);
+            await ApiResponseFactory.GetApiResponseAsync(httpResponse);
         }
     }
 }

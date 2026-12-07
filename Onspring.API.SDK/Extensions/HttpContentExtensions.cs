@@ -1,13 +1,12 @@
-﻿using Newtonsoft.Json;
-using Onspring.API.SDK.Json;
-using System.IO;
-using System.Net.Http;
+﻿using System.Net.Http;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
 
 namespace Onspring.API.SDK.Extensions
 {
     /// <summary>
-    /// Extensions around <see cref="HttpResponseMessage"/>.
+    /// Extensions around <see cref="HttpContent"/>.
     /// </summary>
     internal static class HttpContentExtensions
     {
@@ -16,18 +15,23 @@ namespace Onspring.API.SDK.Extensions
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="content"></param>
-        /// <param name="jsonSerializer"></param>
+        /// <param name="jsonTypeInfo"></param>
         /// <returns></returns>
-        public static async Task<T> ReadAsJsonAsync<T>(this HttpContent content, JsonSerializer jsonSerializer)
+        public static async Task<T> ReadAsJsonAsync<T>(this HttpContent content, JsonTypeInfo<T> jsonTypeInfo)
         {
-            var serializer = jsonSerializer ?? JsonSerializerFactory.GetDefaultSerializer();
-
-            var stream = await content.ReadAsStreamAsync();
-
-            using (var streamReader = new StreamReader(stream))
-            using (var jsonReader = new JsonTextReader(streamReader))
+            if (content == null || content.Headers.ContentLength == 0)
             {
-                return serializer.Deserialize<T>(jsonReader);
+                return default;
+            }
+
+            using (var stream = await content.ReadAsStreamAsync())
+            {
+                if (stream.CanSeek && stream.Length == 0)
+                {
+                    return default;
+                }
+
+                return await JsonSerializer.DeserializeAsync(stream, jsonTypeInfo);
             }
         }
     }

@@ -50,7 +50,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
 
             Assert.IsInstanceOfType<IDeleteRecordsByIdsRequestBuilder>(builder);
             Assert.AreEqual(_builder.AppId, builder.AppId);
-            Assert.AreEqual(recordIds, builder.RecordIds);
+            Assert.AreSequenceEqual(recordIds, builder.RecordIds);
         }
     }
 }

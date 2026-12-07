@@ -67,7 +67,7 @@ namespace Onspring.API.SDK.Tests.Tests.Unit.Fluent
 
             Assert.IsInstanceOfType<IGetRecordsByIdsRequestBuilder>(recordsByIdsBuilder);
             Assert.AreEqual(appId, recordsByIdsBuilder.AppId);
-            Assert.AreEqual(recordIds, recordsByIdsBuilder.RecordIds);
+            Assert.AreSequenceEqual(recordIds, recordsByIdsBuilder.RecordIds);
         }
 
         [TestMethod]
